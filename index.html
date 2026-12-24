@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FullOnThrottle — Watch &amp; Subscribe</title>
+  <meta
+    name="description"
+    content="Watch Yeh Hai Gangtok Meri Jaan! and subscribe to @FullOnThrottle for Indian road trips, SUV adventures, and Himalayan travel vlogs."
+  />
+
+  <!-- WhatsApp / Social Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Yeh Hai Gangtok Meri Jaan! — @FullOnThrottle" />
+  <meta
+    property="og:description"
+    content="MG Marg at night, hot momos &amp; thukpa! Watch the Short &amp; subscribe for more road trip reels."
+  />
+  <meta property="og:image" content="https://i.ytimg.com/vi/isYmwhRrM50/hqdefault.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Yeh Hai Gangtok Meri Jaan! — @FullOnThrottle" />
+  <meta name="twitter:image" content="https://i.ytimg.com/vi/isYmwhRrM50/hqdefault.jpg" />
+  <meta name="theme-color" content="#0d0f14" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-base: #0d0f14;
+      --bg-surface: rgba(24, 27, 35, 0.92);
+      --bg-elevated: #222631;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #f6f7f9;
+      --text-secondary: #a1a8b8;
+      --text-muted: #70788b;
+      --yt-red: #ff0033;
+      --yt-red-hover: #e0002d;
+      --yt-red-active: #c20027;
+      --radius-card: 24px;
+      --radius-btn: 14px;
+      --shadow-card: 0 28px 80px rgba(0, 0, 0, 0.65), 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient blurred thumbnail backdrop for depth */
+    .backdrop-image {
+      position: fixed;
+      inset: -40px;
+      background-image: url("https://i.ytimg.com/vi/isYmwhRrM50/hqdefault.jpg");
+      background-size: cover;
+      background-position: center;
+      filter: blur(42px) saturate(1.15) brightness(0.32);
+      transform: scale(1.12);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .backdrop-scrim {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(
+        circle at 50% 28%,
+        rgba(13, 15, 20, 0.25) 0%,
+        rgba(13, 15, 20, 0.82) 70%,
+        rgba(13, 15, 20, 0.96) 100%
+      );
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Pop-up Modal Card */
+    .popup-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      animation: cardEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Video Thumbnail Preview */
+    .media-link {
+      display: block;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: #14171f;
+      overflow: hidden;
+      text-decoration: none;
+    }
+
+    .media-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .media-link:hover .media-thumb {
+      transform: scale(1.04);
+    }
+
+    .media-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(24, 27, 35, 1) 0%,
+        rgba(24, 27, 35, 0.38) 38%,
+        rgba(0, 0, 0, 0.1) 100%
+      );
+      pointer-events: none;
+    }
+
+    .play-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(13, 15, 20, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .media-link:hover .play-overlay,
+    .media-link:focus-visible .play-overlay {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: rgba(255, 0, 51, 0.92);
+      border-color: transparent;
+    }
+
+    .play-overlay svg {
+      width: 22px;
+      height: 22px;
+      fill: #ffffff;
+      margin-left: 3px;
+    }
+
+    /* Card Content */
+    .card-body {
+      padding: 6px 24px 26px;
+      text-align: center;
+    }
+
+    .channel-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .channel-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff512f, #ff0033);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    h1#video-title {
+      font-size: 1.42rem;
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 20px;
+      border-radius: var(--radius-btn);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .btn-subscribe {
+      background-color: var(--yt-red);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(255, 0, 51, 0.28);
+    }
+
+    .btn-subscribe:hover {
+      background-color: var(--yt-red-hover);
+      box-shadow: 0 12px 28px rgba(255, 0, 51, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .btn-subscribe:active {
+      background-color: var(--yt-red-active);
+      transform: scale(0.98);
+    }
+
+    .btn-watch {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-watch:hover {
+      background-color: #2b303e;
+      border-color: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .btn-subscribe.subscribed-hint svg {
+      animation: bellRing 0.55s ease;
+    }
+
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0); }
+      20% { transform: rotate(16deg); }
+      40% { transform: rotate(-14deg); }
+      60% { transform: rotate(10deg); }
+      80% { transform: rotate(-6deg); }
+    }
+
+    /* Footer */
+    .card-footer {
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .toast {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f6f7f9;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 0.25s ease, max-height 0.25s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      max-height: 40px;
+    }
+
+    @media (max-width: 380px) {
+      .card-body {
+        padding: 4px 18px 22px;
+      }
+      h1#video-title {
+        font-size: 1.28rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .popup-card,
+      .btn-subscribe.subscribed-hint svg {
+        animation: none;
+      }
+      .media-thumb,
+      .btn,
+      .play-overlay {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop-image" id="backdrop-image" aria-hidden="true"></div>
+  <div class="backdrop-scrim" aria-hidden="true"></div>
+
+  <main class="popup-card" role="dialog" aria-labelledby="video-title" aria-describedby="video-subtitle">
+    <a
+      id="thumb-link"
+      class="media-link"
+      href="https://youtube.com/shorts/isYmwhRrM50"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Watch video on YouTube"
+    >
+      <img
+        id="video-thumb"
+        class="media-thumb"
+        src="https://i.ytimg.com/vi/isYmwhRrM50/hqdefault.jpg"
+        alt="Yeh Hai Gangtok Meri Jaan! thumbnail"
+        loading="eager"
+      />
+      <div class="media-gradient" aria-hidden="true"></div>
+      <div class="play-overlay" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5.14v14l11-7-11-7z" />
+        </svg>
+      </div>
+    </a>
+
+    <div class="card-body">
+      <div class="channel-row">
+        <span class="channel-dot" aria-hidden="true">FT</span>
+        <span>@FullOnThrottle</span>
+      </div>
+
+      <h1 id="video-title">Yeh Hai Gangtok Meri Jaan!</h1>
+      <p id="video-subtitle" class="subtitle">
+        MG Marg at night, hot momos &amp; Himalayan road trips. Tap below to subscribe or jump straight to the Short.
+      </p>
+
+      <div class="actions">
+        <a
+          id="subscribe-btn"
+          class="btn btn-subscribe"
+          href="https://www.youtube.com/@FullOnThrottle?sub_confirmation=1"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" />
+          </svg>
+          <span>Subscribe to @FullOnThrottle</span>
+        </a>
+
+        <a
+          id="watch-btn"
+          class="btn btn-watch"
+          href="https://youtube.com/shorts/isYmwhRrM50"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v14l11-7-11-7z" />
+          </svg>
+          <span id="watch-btn-label">Watch Gangtok Short</span>
+        </a>
+      </div>
+
+      <p id="status-toast" class="toast" role="status" aria-live="polite">
+        Opening YouTube… tap Subscribe, then come back to watch!
+      </p>
+
+      <p class="card-footer">
+        Indian road trips, SUV adventures &amp; travel vlogs.<br />
+        Both buttons open YouTube directly.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const DEFAULTS = {
+        channelHandle: "@FullOnThrottle",
+        videoId: "isYmwhRrM50",
+        isShort: true,
+        title: "Yeh Hai Gangtok Meri Jaan!",
+        subtitle:
+          "MG Marg at night, hot momos & Himalayan road trips. Tap below to subscribe or jump straight to the Short.",
+        watchLabel: "Watch Gangtok Short",
+      };
+
+      const params = new URLSearchParams(window.location.search);
+
+      // Allow reusing this single GitHub Pages link for any video:
+      // Example: ?v=dQw4w9WgXcQ&t=My+Video+Title
+      // Example: ?shorts=isYmwhRrM50&t=Gangtok+Reel
+      const rawShortsId = params.get("shorts");
+      const rawVideoId = params.get("v");
+      const candidateId = rawShortsId || rawVideoId || "";
+      const isValidId = /^[a-zA-Z0-9_-]{11}$/.test(candidateId);
+
+      const videoId = isValidId ? candidateId : DEFAULTS.videoId;
+      const isShort = isValidId ? Boolean(rawShortsId) : DEFAULTS.isShort;
+
+      const customTitle = params.get("t");
+      const title = customTitle && customTitle.trim() ? customTitle.trim() : DEFAULTS.title;
+      const subtitle =
+        isValidId && candidateId !== DEFAULTS.videoId
+          ? "Tap Subscribe to join @FullOnThrottle on YouTube, or jump straight into the video below."
+          : DEFAULTS.subtitle;
+      const watchLabel =
+        isValidId && candidateId !== DEFAULTS.videoId
+          ? isShort
+            ? "Watch YouTube Short"
+            : "Watch Video on YouTube"
+          : DEFAULTS.watchLabel;
+
+      const videoUrl = isShort
+        ? `https://youtube.com/shorts/${videoId}`
+        : `https://www.youtube.com/watch?v=${videoId}`;
+      const thumbUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+      const subscribeUrl = `https://www.youtube.com/${DEFAULTS.channelHandle}?sub_confirmation=1`;
+
+      // Update DOM safely with textContent
+      document.title = `${title} — ${DEFAULTS.channelHandle}`;
+      document.getElementById("video-title").textContent = title;
+      document.getElementById("video-subtitle").textContent = subtitle;
+      document.getElementById("watch-btn-label").textContent = watchLabel;
+
+      const thumbImg = document.getElementById("video-thumb");
+      thumbImg.src = thumbUrl;
+      thumbImg.alt = `${title} thumbnail`;
+
+      document.getElementById("backdrop-image").style.backgroundImage = `url("${thumbUrl}")`;
+      document.getElementById("thumb-link").href = videoUrl;
+      document.getElementById("watch-btn").href = videoUrl;
+
+      const subscribeBtn = document.getElementById("subscribe-btn");
+      subscribeBtn.href = subscribeUrl;
+
+      const toast = document.getElementById("status-toast");
+      subscribeBtn.addEventListener("click", function () {
+        subscribeBtn.classList.remove("subscribed-hint");
+        void subscribeBtn.offsetWidth;
+        subscribeBtn.classList.add("subscribed-hint");
+        toast.classList.add("visible");
+      });
+    })();
+  </script>
+</body>
+</html>
