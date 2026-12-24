@@ -1,36 +1,23 @@
-# FullOnThrottle — Mobile Subscribe & Watch Link Card
+# FullOnThrottle — Dynamic Subscribe & Watch Link Card
 
-A single-file, mobile-first pop-up landing page built for **GitHub Pages** so WhatsApp shares show a clean card with both:
+A mobile-first pop-up landing page **and** dynamic Link Builder hosted on **GitHub Pages** for sharing YouTube Shorts and videos on WhatsApp.
 
-- **🔔 Subscribe to @FullOnThrottle** (`https://www.youtube.com/@FullOnThrottle?sub_confirmation=1`)
-- **▶️ Watch Gangtok Short** (`https://youtube.com/shorts/isYmwhRrM50`)
+## Live Links
 
-## Deploy to GitHub Pages (2 minutes)
+- **Link Builder (paste any YouTube URL):**  
+  https://anirban-banerjee76.github.io/fullonthrottle-links/create.html
+- **Combined Card (default Gangtok Short):**  
+  https://anirban-banerjee76.github.io/fullonthrottle-links/
 
-1. Create a new public GitHub repository (for example, `fullonthrottle-links`).
-2. Upload `index.html` to the root of the repository.
-3. Go to **Settings → Pages → Build and deployment**:
-   - **Source:** `Deploy from a branch`
-   - **Branch:** `main` / `/ (root)`
-   - Click **Save**.
-4. Your live link will be:
-   `https://anirban-banerjee76.github.io/fullonthrottle-links/`
+## How to Use for Any New Video
 
-## Reuse This Same Page for Future Videos
+1. Open [create.html](https://anirban-banerjee76.github.io/fullonthrottle-links/create.html).
+2. Paste any YouTube Short, `watch?v=...`, or `youtu.be/...` link.
+3. The thumbnail, video type, and title load automatically (you can edit the title or channel handle if you want).
+4. Tap **Copy Link**, **Copy WhatsApp Text**, or **Share on WhatsApp**.
 
-You don't need to create new HTML files for every video—just add query parameters to your GitHub Pages URL:
+## URL Format (Manual)
 
-- **For a YouTube Short:**
-  `https://anirban-banerjee76.github.io/fullonthrottle-links/?shorts=VIDEO_ID&t=Your+Short+Title`
-- **For a regular YouTube video:**
-  `https://anirban-banerjee76.github.io/fullonthrottle-links/?v=VIDEO_ID&t=Your+Video+Title`
-
-The thumbnail, background glow, title, and **Watch** button update automatically.
-
-## Suggested WhatsApp Message
-
-```text
-MG Marg at night hits different ✨🏔️
-Watch our Gangtok Short & subscribe:
-👉 https://anirban-banerjee76.github.io/fullonthrottle-links/
-```
+- **Short:** `https://anirban-banerjee76.github.io/fullonthrottle-links/?shorts=VIDEO_ID&t=Your+Short+Title`
+- **Video:** `https://anirban-banerjee76.github.io/fullonthrottle-links/?v=VIDEO_ID&t=Your+Video+Title`
+- **Optional channel handle:** add `&h=@AnotherHandle`

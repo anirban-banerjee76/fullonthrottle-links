@@ -196,7 +196,7 @@
 
     /* Card Content */
     .card-body {
-      padding: 6px 24px 26px;
+      padding: 6px 24px 24px;
       text-align: center;
     }
 
@@ -232,6 +232,7 @@
       letter-spacing: -0.025em;
       color: var(--text-primary);
       margin-bottom: 8px;
+      word-break: break-word;
     }
 
     .subtitle {
@@ -329,7 +330,24 @@
       margin-top: 20px;
       font-size: 0.78rem;
       color: var(--text-muted);
-      line-height: 1.45;
+      line-height: 1.5;
+    }
+
+    .builder-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(255, 255, 255, 0.24);
+      padding-bottom: 1px;
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .builder-link:hover {
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.55);
     }
 
     .toast {
@@ -401,7 +419,7 @@
     <div class="card-body">
       <div class="channel-row">
         <span class="channel-dot" aria-hidden="true">FT</span>
-        <span>@FullOnThrottle</span>
+        <span id="channel-handle">@FullOnThrottle</span>
       </div>
 
       <h1 id="video-title">Yeh Hai Gangtok Meri Jaan!</h1>
@@ -420,7 +438,7 @@
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" />
           </svg>
-          <span>Subscribe to @FullOnThrottle</span>
+          <span id="subscribe-btn-label">1. Subscribe to @FullOnThrottle</span>
         </a>
 
         <a
@@ -433,7 +451,7 @@
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M8 5.14v14l11-7-11-7z" />
           </svg>
-          <span id="watch-btn-label">Watch Gangtok Short</span>
+          <span id="watch-btn-label">2. Watch the Short</span>
         </a>
       </div>
 
@@ -442,8 +460,8 @@
       </p>
 
       <p class="card-footer">
-        Indian road trips, SUV adventures &amp; travel vlogs.<br />
-        Both buttons open YouTube directly.
+        Both buttons open YouTube directly.<br />
+        <a class="builder-link" href="./create.html">Create a link for another video</a>
       </p>
     </div>
   </main>
@@ -457,14 +475,10 @@
         title: "Yeh Hai Gangtok Meri Jaan!",
         subtitle:
           "MG Marg at night, hot momos & Himalayan road trips. Tap below to subscribe or jump straight to the Short.",
-        watchLabel: "Watch Gangtok Short",
       };
 
       const params = new URLSearchParams(window.location.search);
 
-      // Allow reusing this single GitHub Pages link for any video:
-      // Example: ?v=dQw4w9WgXcQ&t=My+Video+Title
-      // Example: ?shorts=isYmwhRrM50&t=Gangtok+Reel
       const rawShortsId = params.get("shorts");
       const rawVideoId = params.get("v");
       const candidateId = rawShortsId || rawVideoId || "";
@@ -473,29 +487,40 @@
       const videoId = isValidId ? candidateId : DEFAULTS.videoId;
       const isShort = isValidId ? Boolean(rawShortsId) : DEFAULTS.isShort;
 
+      let handle = (params.get("h") || "").trim().replace(/\s+/g, "");
+      if (!handle) {
+        handle = DEFAULTS.channelHandle;
+      } else if (!handle.startsWith("@")) {
+        handle = `@${handle}`;
+      }
+
       const customTitle = params.get("t");
-      const title = customTitle && customTitle.trim() ? customTitle.trim() : DEFAULTS.title;
+      const hasCustomTitle = Boolean(customTitle && customTitle.trim());
+      const title = hasCustomTitle
+        ? customTitle.trim()
+        : isValidId && candidateId !== DEFAULTS.videoId
+          ? isShort
+            ? `New ${handle} Short`
+            : `New ${handle} Video`
+          : DEFAULTS.title;
+
       const subtitle =
         isValidId && candidateId !== DEFAULTS.videoId
-          ? "Tap Subscribe to join @FullOnThrottle on YouTube, or jump straight into the video below."
+          ? `Tap below to subscribe to ${handle} or jump straight into the ${isShort ? "Short" : "video"}.`
           : DEFAULTS.subtitle;
-      const watchLabel =
-        isValidId && candidateId !== DEFAULTS.videoId
-          ? isShort
-            ? "Watch YouTube Short"
-            : "Watch Video on YouTube"
-          : DEFAULTS.watchLabel;
 
+      const watchLabel = isShort ? "2. Watch the Short" : "2. Watch the Video";
       const videoUrl = isShort
         ? `https://youtube.com/shorts/${videoId}`
         : `https://www.youtube.com/watch?v=${videoId}`;
       const thumbUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-      const subscribeUrl = `https://www.youtube.com/${DEFAULTS.channelHandle}?sub_confirmation=1`;
+      const subscribeUrl = `https://www.youtube.com/${encodeURIComponent(handle)}?sub_confirmation=1`.replace("%40", "@");
 
-      // Update DOM safely with textContent
-      document.title = `${title} — ${DEFAULTS.channelHandle}`;
+      document.title = `${title} — ${handle}`;
+      document.getElementById("channel-handle").textContent = handle;
       document.getElementById("video-title").textContent = title;
       document.getElementById("video-subtitle").textContent = subtitle;
+      document.getElementById("subscribe-btn-label").textContent = `1. Subscribe to ${handle}`;
       document.getElementById("watch-btn-label").textContent = watchLabel;
 
       const thumbImg = document.getElementById("video-thumb");
@@ -516,6 +541,20 @@
         subscribeBtn.classList.add("subscribed-hint");
         toast.classList.add("visible");
       });
+
+      // If no ?t= title was passed for a custom video ID, fetch real title via noembed
+      if (isValidId && !hasCustomTitle && candidateId !== DEFAULTS.videoId) {
+        fetch(`https://noembed.com/embed?url=${encodeURIComponent(videoUrl)}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (data && data.title) {
+              document.title = `${data.title} — ${handle}`;
+              document.getElementById("video-title").textContent = data.title;
+              thumbImg.alt = `${data.title} thumbnail`;
+            }
+          })
+          .catch(() => {});
+      }
     })();
   </script>
 </body>

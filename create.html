@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Link Builder — @FullOnThrottle</title>
+  <meta
+    name="description"
+    content="Paste any YouTube Short or video link to generate a combined Subscribe &amp; Watch card for WhatsApp."
+  />
+  <meta name="theme-color" content="#0d0f14" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-base: #0d0f14;
+      --bg-surface: rgba(24, 27, 35, 0.94);
+      --bg-elevated: #222631;
+      --bg-input: #14171f;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(255, 255, 255, 0.28);
+      --text-primary: #f6f7f9;
+      --text-secondary: #a1a8b8;
+      --text-muted: #70788b;
+      --yt-red: #ff0033;
+      --yt-red-hover: #e0002d;
+      --wa-green: #25d366;
+      --wa-green-hover: #20bd5a;
+      --radius-card: 22px;
+      --radius-input: 12px;
+      --radius-btn: 12px;
+      --shadow-card: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding: max(28px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 20% 0%, rgba(255, 0, 51, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 85% 100%, rgba(37, 211, 102, 0.06) 0%, transparent 42%),
+        var(--bg-base);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff512f, #ff0033);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .label-hint {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    input[type="text"],
+    input[type="url"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input[type="text"]::placeholder,
+    input[type="url"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-inline {
+      flex-shrink: 0;
+      padding: 0 14px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+    }
+
+    .btn-inline:hover {
+      background: #2b303e;
+    }
+
+    .status-msg {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      min-height: 1.2em;
+    }
+
+    .status-msg.error {
+      color: #ff6b81;
+    }
+
+    .status-msg.ok {
+      color: #5ee69c;
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .toggle-btn {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .output-box {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .generated-url {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-input);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: #d6dbe6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+      margin-bottom: 14px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .btn-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: var(--radius-btn);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--yt-red);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--yt-red-hover);
+    }
+
+    .btn-whatsapp {
+      background: var(--wa-green);
+      color: #0b1911;
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--wa-green-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background: #2b303e;
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Live Preview Card */
+    .preview-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .preview-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .media-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #14171f;
+      overflow: hidden;
+    }
+
+    .media-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(24, 27, 35, 1) 0%,
+        rgba(24, 27, 35, 0.35) 38%,
+        rgba(0, 0, 0, 0.08) 100%
+      );
+    }
+
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(13, 15, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .play-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: #fff;
+      margin-left: 3px;
+    }
+
+    .preview-body {
+      padding: 6px 20px 22px;
+      text-align: center;
+    }
+
+    .preview-channel {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .preview-title {
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      margin-bottom: 7px;
+      word-break: break-word;
+    }
+
+    .preview-sub {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-btn-sub {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 13px;
+      background: var(--yt-red);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .preview-btn-watch {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 13px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .preview-btn-sub svg,
+    .preview-btn-watch svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .preview-note {
+      margin-top: 14px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <a class="brand" href="./">
+        <span class="brand-dot" aria-hidden="true">FT</span>
+        <span>@FullOnThrottle</span>
+      </a>
+      <h1>Combined Subscribe &amp; Watch Link Builder</h1>
+      <p class="page-subtitle">
+        Paste any YouTube Short or video link below to instantly create a mobile-friendly card for WhatsApp.
+      </p>
+    </header>
+
+    <div class="layout">
+      <!-- Generator Form -->
+      <section class="panel" aria-label="Link generator controls">
+        <div class="field">
+          <label for="yt-input">
+            <span>YouTube Short or Video Link</span>
+            <span class="label-hint">Supports shorts, watch, youtu.be</span>
+          </label>
+          <div class="input-row">
+            <input
+              type="url"
+              id="yt-input"
+              placeholder="https://youtube.com/shorts/isYmwhRrM50"
+              value="https://youtube.com/shorts/isYmwhRrM50"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="btn-inline" id="paste-btn">Paste</button>
+          </div>
+          <p id="parse-status" class="status-msg ok">Detected YouTube Short: isYmwhRrM50</p>
+        </div>
+
+        <div class="field">
+          <label>
+            <span>Video Format</span>
+            <span class="label-hint">Auto-detected from URL</span>
+          </label>
+          <div class="type-toggle" role="group" aria-label="Video format">
+            <button type="button" class="toggle-btn active" id="type-short" data-type="short">YouTube Short</button>
+            <button type="button" class="toggle-btn" id="type-video" data-type="video">Regular Video</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="title-input">
+            <span>Card Title</span>
+            <span class="label-hint">Auto-fetched or custom</span>
+          </label>
+          <input
+            type="text"
+            id="title-input"
+            placeholder="Yeh Hai Gangtok Meri Jaan!"
+            value="Yeh Hai Gangtok Meri Jaan!"
+            maxlength="120"
+          />
+        </div>
+
+        <div class="field">
+          <label for="handle-input">
+            <span>YouTube Channel Handle</span>
+            <span class="label-hint">Default: @FullOnThrottle</span>
+          </label>
+          <input
+            type="text"
+            id="handle-input"
+            placeholder="@FullOnThrottle"
+            value="@FullOnThrottle"
+            maxlength="60"
+          />
+        </div>
+
+        <div class="output-box">
+          <label for="generated-url">
+            <span>Your Combined Share Link</span>
+            <span class="label-hint" id="copy-feedback"></span>
+          </label>
+          <div class="generated-url" id="generated-url"></div>
+
+          <div class="btn-grid">
+            <button type="button" class="btn btn-primary" id="copy-link-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy Link</span>
+            </button>
+
+            <a class="btn btn-whatsapp" id="wa-share-btn" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2a10 10 0 0 0-8.66 15l-1.2 4.38 4.49-1.18A10 10 0 1 0 12 2Zm5.5 14.12c-.23.65-1.35 1.24-1.85 1.32-.47.07-1.08.1-1.74-.11-.4-.13-.92-.3-1.58-.58-2.78-1.2-4.6-4-4.74-4.18-.14-.19-1.13-1.5-1.13-2.86 0-1.36.71-2.03.97-2.31.26-.28.56-.35.75-.35h.54c.17 0 .4-.06.63.48.23.56.78 1.92.85 2.06.07.14.12.3.02.49-.1.19-.14.3-.28.47-.14.16-.3.37-.42.5-.14.14-.29.29-.12.57.16.28.73 1.2 1.56 1.94 1.07.96 1.98 1.25 2.26 1.39.28.14.44.12.6-.07.16-.19.7-.82.89-1.1.19-.28.38-.23.63-.14.26.1 1.64.77 1.92.91.28.14.47.21.54.33.07.12.07.68-.16 1.33Z"/>
+              </svg>
+              <span>Share on WhatsApp</span>
+            </a>
+
+            <button type="button" class="btn btn-secondary" id="copy-wa-btn">
+              <span>Copy WhatsApp Text</span>
+            </button>
+
+            <a class="btn btn-secondary" id="open-preview-btn" href="./" target="_blank" rel="noopener noreferrer">
+              <span>Open Live Card</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Card Preview -->
+      <aside aria-label="Live card preview">
+        <p class="preview-label">Live WhatsApp Card Preview</p>
+        <div class="preview-card">
+          <div class="media-wrap">
+            <img id="preview-thumb" src="https://i.ytimg.com/vi/isYmwhRrM50/hqdefault.jpg" alt="Video thumbnail preview" />
+            <div class="media-grad" aria-hidden="true"></div>
+            <div class="play-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z" /></svg>
+            </div>
+          </div>
+          <div class="preview-body">
+            <div class="preview-channel">
+              <span class="brand-dot" style="width:20px;height:20px;font-size:0.62rem;" aria-hidden="true">FT</span>
+              <span id="preview-handle">@FullOnThrottle</span>
+            </div>
+            <h2 class="preview-title" id="preview-title">Yeh Hai Gangtok Meri Jaan!</h2>
+            <p class="preview-sub" id="preview-sub">
+              Tap below to subscribe on YouTube or jump straight into the Short.
+            </p>
+            <div class="preview-actions">
+              <a class="preview-btn-sub" id="preview-sub-btn" href="https://www.youtube.com/@FullOnThrottle?sub_confirmation=1" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" />
+                </svg>
+                <span id="preview-sub-label">1. Subscribe to @FullOnThrottle</span>
+              </a>
+              <a class="preview-btn-watch" id="preview-watch-btn" href="https://youtube.com/shorts/isYmwhRrM50" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7z" />
+                </svg>
+                <span id="preview-watch-label">2. Watch the Short</span>
+              </a>
+            </div>
+            <p class="preview-note">Both buttons open YouTube directly.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const ytInput = document.getElementById("yt-input");
+      const pasteBtn = document.getElementById("paste-btn");
+      const parseStatus = document.getElementById("parse-status");
+      const typeShortBtn = document.getElementById("type-short");
+      const typeVideoBtn = document.getElementById("type-video");
+      const titleInput = document.getElementById("title-input");
+      const handleInput = document.getElementById("handle-input");
+
+      const generatedUrlEl = document.getElementById("generated-url");
+      const copyFeedback = document.getElementById("copy-feedback");
+      const copyLinkBtn = document.getElementById("copy-link-btn");
+      const copyWaBtn = document.getElementById("copy-wa-btn");
+      const waShareBtn = document.getElementById("wa-share-btn");
+      const openPreviewBtn = document.getElementById("open-preview-btn");
+
+      const previewThumb = document.getElementById("preview-thumb");
+      const previewHandle = document.getElementById("preview-handle");
+      const previewTitle = document.getElementById("preview-title");
+      const previewSub = document.getElementById("preview-sub");
+      const previewSubBtn = document.getElementById("preview-sub-btn");
+      const previewSubLabel = document.getElementById("preview-sub-label");
+      const previewWatchBtn = document.getElementById("preview-watch-btn");
+      const previewWatchLabel = document.getElementById("preview-watch-label");
+
+      let state = {
+        videoId: "isYmwhRrM50",
+        isShort: true,
+        lastFetchedId: "isYmwhRrM50",
+      };
+
+      function getBaseCardUrl() {
+        const url = new URL(window.location.href);
+        const path = url.pathname.replace(/create\.html$/i, "");
+        return `${url.origin}${path.endsWith("/") ? path : path + "/"}`;
+      }
+
+      function parseYouTubeUrl(raw) {
+        const trimmed = (raw || "").trim();
+        if (!trimmed) return null;
+
+        // Raw 11-char ID
+        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+          return { videoId: trimmed, isShort: state.isShort };
+        }
+
+        let url;
+        try {
+          url = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
+        } catch {
+          return null;
+        }
+
+        const host = url.hostname.replace(/^www\.|^m\./, "").toLowerCase();
+        if (host !== "youtube.com" && host !== "youtu.be" && host !== "youtube-nocookie.com") {
+          return null;
+        }
+
+        if (host === "youtu.be") {
+          const id = url.pathname.split("/").filter(Boolean)[0] || "";
+          return /^[a-zA-Z0-9_-]{11}$/.test(id) ? { videoId: id, isShort: false } : null;
+        }
+
+        const parts = url.pathname.split("/").filter(Boolean);
+        if (parts[0] === "shorts" && parts[1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[1])) {
+          return { videoId: parts[1], isShort: true };
+        }
+
+        if ((parts[0] === "embed" || parts[0] === "live") && parts[1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[1])) {
+          return { videoId: parts[1], isShort: false };
+        }
+
+        const v = url.searchParams.get("v");
+        if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) {
+          return { videoId: v, isShort: false };
+        }
+
+        return null;
+      }
+
+      function normalizeHandle(raw) {
+        let h = (raw || "").trim().replace(/\s+/g, "");
+        if (!h) return "@FullOnThrottle";
+        if (!h.startsWith("@")) h = `@${h}`;
+        return h;
+      }
+
+      function buildCardUrl() {
+        const base = getBaseCardUrl();
+        const params = new URLSearchParams();
+        params.set(state.isShort ? "shorts" : "v", state.videoId);
+
+        const title = titleInput.value.trim();
+        if (title) {
+          params.set("t", title);
+        }
+
+        const handle = normalizeHandle(handleInput.value);
+        if (handle.toLowerCase() !== "@fullonthrottle") {
+          params.set("h", handle);
+        }
+
+        return `${base}?${params.toString()}`;
+      }
+
+      function buildWhatsAppText(shareUrl) {
+        const title = titleInput.value.trim() || `New ${state.isShort ? "Short" : "Video"}`;
+        const handle = normalizeHandle(handleInput.value);
+        return `${title}\nWatch & subscribe to ${handle}:\n👉 ${shareUrl}`;
+      }
+
+      function setFormatUI(isShort) {
+        state.isShort = isShort;
+        typeShortBtn.classList.toggle("active", isShort);
+        typeVideoBtn.classList.toggle("active", !isShort);
+      }
+
+      function render() {
+        const handle = normalizeHandle(handleInput.value);
+        const title = titleInput.value.trim() || (state.isShort ? "New YouTube Short" : "New YouTube Video");
+        const videoUrl = state.isShort
+          ? `https://youtube.com/shorts/${state.videoId}`
+          : `https://www.youtube.com/watch?v=${state.videoId}`;
+        const thumbUrl = `https://i.ytimg.com/vi/${state.videoId}/hqdefault.jpg`;
+        const subUrl = `https://www.youtube.com/${encodeURIComponent(handle)}?sub_confirmation=1`.replace("%40", "@");
+        const shareUrl = buildCardUrl();
+
+        generatedUrlEl.textContent = shareUrl;
+        openPreviewBtn.href = shareUrl;
+        waShareBtn.href = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppText(shareUrl))}`;
+
+        previewThumb.src = thumbUrl;
+        previewThumb.alt = `${title} thumbnail`;
+        previewHandle.textContent = handle;
+        previewTitle.textContent = title;
+        previewSub.textContent = state.isShort
+          ? "Tap below to subscribe on YouTube or jump straight into the Short."
+          : "Tap below to subscribe on YouTube or jump straight into the video.";
+        previewSubBtn.href = subUrl;
+        previewSubLabel.textContent = `1. Subscribe to ${handle}`;
+        previewWatchBtn.href = videoUrl;
+        previewWatchLabel.textContent = state.isShort ? "2. Watch the Short" : "2. Watch the Video";
+      }
+
+      async function fetchTitle(videoId, isShort) {
+        if (state.lastFetchedId === videoId) return;
+        state.lastFetchedId = videoId;
+        const target = isShort
+          ? `https://www.youtube.com/shorts/${videoId}`
+          : `https://www.youtube.com/watch?v=${videoId}`;
+
+        try {
+          const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(target)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.title && state.videoId === videoId) {
+            titleInput.value = data.title;
+            parseStatus.textContent = `Loaded title for ${isShort ? "Short" : "video"}: ${videoId}`;
+            parseStatus.className = "status-msg ok";
+            render();
+          }
+        } catch {
+          // Silently ignore network/CORS errors — user can still edit the title manually.
+        }
+      }
+
+      function handleUrlInput() {
+        const parsed = parseYouTubeUrl(ytInput.value);
+        if (!parsed) {
+          parseStatus.textContent = "Paste a valid YouTube Shorts, watch?v=, or youtu.be link.";
+          parseStatus.className = "status-msg error";
+          return;
+        }
+
+        const changedId = parsed.videoId !== state.videoId;
+        state.videoId = parsed.videoId;
+        setFormatUI(parsed.isShort);
+        parseStatus.textContent = `Detected ${parsed.isShort ? "YouTube Short" : "YouTube Video"}: ${parsed.videoId}`;
+        parseStatus.className = "status-msg ok";
+        render();
+
+        if (changedId) {
+          fetchTitle(parsed.videoId, parsed.isShort);
+        }
+      }
+
+      function flashFeedback(msg) {
+        copyFeedback.textContent = msg;
+        copyFeedback.style.color = "#5ee69c";
+        clearTimeout(flashFeedback._t);
+        flashFeedback._t = setTimeout(() => {
+          copyFeedback.textContent = "";
+        }, 2200);
+      }
+
+      async function copyText(text, label) {
+        try {
+          await navigator.clipboard.writeText(text);
+          flashFeedback(label);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          flashFeedback(label);
+        }
+      }
+
+      ytInput.addEventListener("input", handleUrlInput);
+      titleInput.addEventListener("input", render);
+      handleInput.addEventListener("input", render);
+
+      typeShortBtn.addEventListener("click", () => {
+        setFormatUI(true);
+        render();
+      });
+
+      typeVideoBtn.addEventListener("click", () => {
+        setFormatUI(false);
+        render();
+      });
+
+      pasteBtn.addEventListener("click", async () => {
+        try {
+          const clip = await navigator.clipboard.readText();
+          if (clip) {
+            ytInput.value = clip.trim();
+            handleUrlInput();
+          }
+        } catch {
+          ytInput.focus();
+        }
+      });
+
+      copyLinkBtn.addEventListener("click", () => {
+        copyText(buildCardUrl(), "Link copied!");
+      });
+
+      copyWaBtn.addEventListener("click", () => {
+        copyText(buildWhatsAppText(buildCardUrl()), "WhatsApp message copied!");
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
