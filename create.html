@@ -751,6 +751,7 @@
       const state = {
         videoId: "isYmwhRrM50",
         isShort: true,
+        staticCardUrl: null,
         detectToken: 0,
       };
 
@@ -758,6 +759,16 @@
         const url = new URL(window.location.href);
         const path = url.pathname.replace(/create\.html$/i, "");
         return `${url.origin}${path.endsWith("/") ? path : path + "/"}`;
+      }
+
+      async function checkStaticCard(videoId) {
+        const candidateUrl = `${getBaseCardUrl()}v/${videoId}.html`;
+        try {
+          const res = await fetch(candidateUrl, { method: "HEAD", cache: "no-store" });
+          return res.ok ? candidateUrl : null;
+        } catch {
+          return null;
+        }
       }
 
       function parseYouTubeUrl(raw) {
@@ -819,7 +830,17 @@
         }
       }
 
+      function getDirectYouTubeUrl() {
+        return state.isShort
+          ? `https://youtube.com/shorts/${state.videoId}`
+          : `https://www.youtube.com/watch?v=${state.videoId}`;
+      }
+
       function buildCardUrl() {
+        if (state.staticCardUrl) {
+          return state.staticCardUrl;
+        }
+
         const base = getBaseCardUrl();
         const params = new URLSearchParams();
         params.set(state.isShort ? "shorts" : "v", state.videoId);
@@ -840,15 +861,21 @@
       function buildWhatsAppText(shareUrl) {
         const title = titleInput.value.trim() || `New ${state.isShort ? "Short" : "Video"}`;
         const handle = normalizeHandle(handleInput.value);
-        return `${title}\nWatch & subscribe to ${handle}:\n👉 ${shareUrl}`;
+
+        // If a static /v/<id>.html page exists, WhatsApp reads its exact real thumbnail directly
+        if (state.staticCardUrl) {
+          return `${title}\nWatch & subscribe to ${handle}:\n👉 ${shareUrl}`;
+        }
+
+        // Otherwise, put the YouTube link FIRST so WhatsApp always fetches the exact video thumbnail
+        const ytUrl = getDirectYouTubeUrl();
+        return `${title}\n▶️ ${ytUrl}\n\n🔔 Subscribe & Watch card (${handle}):\n${shareUrl}`;
       }
 
       function render() {
         const handle = normalizeHandle(handleInput.value);
         const title = titleInput.value.trim() || (state.isShort ? "New YouTube Short" : "New YouTube Video");
-        const videoUrl = state.isShort
-          ? `https://youtube.com/shorts/${state.videoId}`
-          : `https://www.youtube.com/watch?v=${state.videoId}`;
+        const videoUrl = getDirectYouTubeUrl();
         const thumbUrl = `https://i.ytimg.com/vi/${state.videoId}/hqdefault.jpg`;
         const subUrl = `https://www.youtube.com/${encodeURIComponent(handle)}?sub_confirmation=1`.replace("%40", "@");
         const shareUrl = buildCardUrl();
@@ -925,6 +952,7 @@
 
         const token = ++state.detectToken;
         state.videoId = parsed.videoId;
+        state.staticCardUrl = null;
 
         // Immediate URL-based format hint before image probe finishes
         if (parsed.urlHint === "short") {
@@ -941,13 +969,16 @@
         setLoading(true);
         render();
 
-        const [metadata, isVertical] = await Promise.all([
+        const [metadata, isVertical, staticUrl] = await Promise.all([
           fetchVideoMetadata(parsed.videoId),
           detectFormatByThumbnail(parsed.videoId),
+          checkStaticCard(parsed.videoId),
         ]);
 
         // Ignore stale async results if the user typed a newer URL
         if (token !== state.detectToken) return;
+
+        state.staticCardUrl = staticUrl;
 
         // Determine Short vs Long-form
         let detectedShort;
@@ -985,11 +1016,14 @@
         render();
 
         const formatLabel = detectedShort ? "YouTube Short" : "Long-form Video";
+        const thumbNote = staticUrl
+          ? "Exact WhatsApp thumbnail link ready!"
+          : "WhatsApp share puts the YouTube link first for the exact thumbnail.";
         if (titleFound) {
-          parseStatus.textContent = `Ready! Detected ${formatLabel} (${parsed.videoId}) and loaded title.`;
+          parseStatus.textContent = `Ready! ${formatLabel} (${parsed.videoId}) — ${thumbNote}`;
           parseStatus.className = "status-msg ok";
         } else {
-          parseStatus.textContent = `Detected ${formatLabel} (${parsed.videoId}). Title couldn't be fetched — type it manually and tap Copy Link.`;
+          parseStatus.textContent = `Detected ${formatLabel} (${parsed.videoId}). Title couldn't be fetched — type it manually. ${thumbNote}`;
           parseStatus.className = "status-msg loading";
         }
 
