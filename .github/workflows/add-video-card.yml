@@ -1,0 +1,41 @@
+name: Add Video Card (Real WhatsApp Thumbnail)
+
+on:
+  workflow_dispatch:
+    inputs:
+      youtube_url:
+        description: "Paste YouTube Short or Video URL (or 11-char ID)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-card:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generate static card HTML
+        env:
+          YOUTUBE_URL: ${{ inputs.youtube_url }}
+        run: node scripts/generate-card.mjs "$YOUTUBE_URL"
+
+      - name: Commit & push card
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add v/
+          if git diff --staged --quiet; then
+            echo "Card is already up to date."
+          else
+            git commit -m "Add static WhatsApp card for video"
+            git push
+          fi
