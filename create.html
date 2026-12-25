@@ -6,7 +6,7 @@
   <title>Link Builder — @FullOnThrottle</title>
   <meta
     name="description"
-    content="Paste any YouTube Short or video link to generate a combined Subscribe &amp; Watch card for WhatsApp."
+    content="Paste any YouTube Short or video link to auto-detect title and format, and generate a combined Subscribe &amp; Watch card for WhatsApp."
   />
   <meta name="theme-color" content="#0d0f14" />
 
@@ -110,7 +110,7 @@
     .page-subtitle {
       font-size: 0.96rem;
       color: var(--text-secondary);
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       line-height: 1.5;
     }
@@ -152,12 +152,14 @@
       font-weight: 700;
       color: var(--text-primary);
       margin-bottom: 8px;
+      gap: 8px;
     }
 
     .label-hint {
       font-weight: 500;
       color: var(--text-muted);
       font-size: 0.78rem;
+      text-align: right;
     }
 
     input[type="text"],
@@ -208,11 +210,55 @@
       background: #2b303e;
     }
 
+    .btn-refresh {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 10px;
+      padding: 10px 16px;
+      border-radius: var(--radius-btn);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #252a36;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-refresh:hover {
+      background: #2f3646;
+    }
+
+    .btn-refresh:active {
+      transform: scale(0.985);
+    }
+
+    .btn-refresh svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .btn-refresh.loading svg {
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     .status-msg {
       margin-top: 8px;
       font-size: 0.8rem;
       color: var(--text-muted);
       min-height: 1.2em;
+      line-height: 1.4;
     }
 
     .status-msg.error {
@@ -221,6 +267,10 @@
 
     .status-msg.ok {
       color: #5ee69c;
+    }
+
+    .status-msg.loading {
+      color: #f6c453;
     }
 
     .type-toggle {
@@ -249,6 +299,15 @@
     .toggle-btn.active {
       background: var(--bg-elevated);
       color: var(--text-primary);
+    }
+
+    .detected-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #5ee69c;
     }
 
     .output-box {
@@ -382,6 +441,20 @@
       );
     }
 
+    .format-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(13, 15, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #f6f7f9;
+      letter-spacing: 0.02em;
+    }
+
     .play-icon {
       position: absolute;
       top: 50%;
@@ -495,7 +568,7 @@
       </a>
       <h1>Combined Subscribe &amp; Watch Link Builder</h1>
       <p class="page-subtitle">
-        Paste any YouTube Short or video link below to instantly create a mobile-friendly card for WhatsApp.
+        Paste any YouTube Short or long-form video link—we'll auto-detect the title, format, and generate your WhatsApp card link.
       </p>
     </header>
 
@@ -505,7 +578,7 @@
         <div class="field">
           <label for="yt-input">
             <span>YouTube Short or Video Link</span>
-            <span class="label-hint">Supports shorts, watch, youtu.be</span>
+            <span class="label-hint">shorts, watch?v=, youtu.be, or ID</span>
           </label>
           <div class="input-row">
             <input
@@ -518,38 +591,45 @@
             />
             <button type="button" class="btn-inline" id="paste-btn">Paste</button>
           </div>
-          <p id="parse-status" class="status-msg ok">Detected YouTube Short: isYmwhRrM50</p>
+          <button type="button" class="btn-refresh" id="refresh-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span id="refresh-btn-label">Refresh &amp; Make Link</span>
+          </button>
+          <p id="parse-status" class="status-msg ok">Ready — paste a link or tap Refresh &amp; Make Link.</p>
         </div>
 
         <div class="field">
           <label>
             <span>Video Format</span>
-            <span class="label-hint">Auto-detected from URL</span>
+            <span class="detected-badge" id="format-detected-badge">Auto-detected: Short</span>
           </label>
           <div class="type-toggle" role="group" aria-label="Video format">
             <button type="button" class="toggle-btn active" id="type-short" data-type="short">YouTube Short</button>
-            <button type="button" class="toggle-btn" id="type-video" data-type="video">Regular Video</button>
+            <button type="button" class="toggle-btn" id="type-video" data-type="video">Long-form Video</button>
           </div>
         </div>
 
         <div class="field">
           <label for="title-input">
             <span>Card Title</span>
-            <span class="label-hint">Auto-fetched or custom</span>
+            <span class="label-hint" id="title-status">Auto-fetched from YouTube</span>
           </label>
           <input
             type="text"
             id="title-input"
-            placeholder="Yeh Hai Gangtok Meri Jaan!"
-            value="Yeh Hai Gangtok Meri Jaan!"
-            maxlength="120"
+            placeholder="Video title will load automatically..."
+            value="Yeh Hai Gangtok Meri Jaan! #gangtok #gangtoksikkim"
+            maxlength="160"
           />
         </div>
 
         <div class="field">
           <label for="handle-input">
             <span>YouTube Channel Handle</span>
-            <span class="label-hint">Default: @FullOnThrottle</span>
+            <span class="label-hint">Auto-detected or custom</span>
           </label>
           <input
             type="text"
@@ -601,6 +681,7 @@
           <div class="media-wrap">
             <img id="preview-thumb" src="https://i.ytimg.com/vi/isYmwhRrM50/hqdefault.jpg" alt="Video thumbnail preview" />
             <div class="media-grad" aria-hidden="true"></div>
+            <span class="format-pill" id="preview-format-pill">SHORT</span>
             <div class="play-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z" /></svg>
             </div>
@@ -610,7 +691,7 @@
               <span class="brand-dot" style="width:20px;height:20px;font-size:0.62rem;" aria-hidden="true">FT</span>
               <span id="preview-handle">@FullOnThrottle</span>
             </div>
-            <h2 class="preview-title" id="preview-title">Yeh Hai Gangtok Meri Jaan!</h2>
+            <h2 class="preview-title" id="preview-title">Yeh Hai Gangtok Meri Jaan! #gangtok #gangtoksikkim</h2>
             <p class="preview-sub" id="preview-sub">
               Tap below to subscribe on YouTube or jump straight into the Short.
             </p>
@@ -639,7 +720,12 @@
     (function () {
       const ytInput = document.getElementById("yt-input");
       const pasteBtn = document.getElementById("paste-btn");
+      const refreshBtn = document.getElementById("refresh-btn");
+      const refreshBtnLabel = document.getElementById("refresh-btn-label");
       const parseStatus = document.getElementById("parse-status");
+      const formatDetectedBadge = document.getElementById("format-detected-badge");
+      const titleStatus = document.getElementById("title-status");
+
       const typeShortBtn = document.getElementById("type-short");
       const typeVideoBtn = document.getElementById("type-video");
       const titleInput = document.getElementById("title-input");
@@ -653,6 +739,7 @@
       const openPreviewBtn = document.getElementById("open-preview-btn");
 
       const previewThumb = document.getElementById("preview-thumb");
+      const previewFormatPill = document.getElementById("preview-format-pill");
       const previewHandle = document.getElementById("preview-handle");
       const previewTitle = document.getElementById("preview-title");
       const previewSub = document.getElementById("preview-sub");
@@ -661,10 +748,10 @@
       const previewWatchBtn = document.getElementById("preview-watch-btn");
       const previewWatchLabel = document.getElementById("preview-watch-label");
 
-      let state = {
+      const state = {
         videoId: "isYmwhRrM50",
         isShort: true,
-        lastFetchedId: "isYmwhRrM50",
+        detectToken: 0,
       };
 
       function getBaseCardUrl() {
@@ -679,7 +766,7 @@
 
         // Raw 11-char ID
         if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
-          return { videoId: trimmed, isShort: state.isShort };
+          return { videoId: trimmed, urlHint: null };
         }
 
         let url;
@@ -696,21 +783,21 @@
 
         if (host === "youtu.be") {
           const id = url.pathname.split("/").filter(Boolean)[0] || "";
-          return /^[a-zA-Z0-9_-]{11}$/.test(id) ? { videoId: id, isShort: false } : null;
+          return /^[a-zA-Z0-9_-]{11}$/.test(id) ? { videoId: id, urlHint: null } : null;
         }
 
         const parts = url.pathname.split("/").filter(Boolean);
         if (parts[0] === "shorts" && parts[1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[1])) {
-          return { videoId: parts[1], isShort: true };
+          return { videoId: parts[1], urlHint: "short" };
         }
 
         if ((parts[0] === "embed" || parts[0] === "live") && parts[1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[1])) {
-          return { videoId: parts[1], isShort: false };
+          return { videoId: parts[1], urlHint: "video" };
         }
 
         const v = url.searchParams.get("v");
         if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) {
-          return { videoId: v, isShort: false };
+          return { videoId: v, urlHint: "watch" };
         }
 
         return null;
@@ -721,6 +808,15 @@
         if (!h) return "@FullOnThrottle";
         if (!h.startsWith("@")) h = `@${h}`;
         return h;
+      }
+
+      function setFormatUI(isShort, badgeText) {
+        state.isShort = isShort;
+        typeShortBtn.classList.toggle("active", isShort);
+        typeVideoBtn.classList.toggle("active", !isShort);
+        if (badgeText) {
+          formatDetectedBadge.textContent = badgeText;
+        }
       }
 
       function buildCardUrl() {
@@ -747,12 +843,6 @@
         return `${title}\nWatch & subscribe to ${handle}:\n👉 ${shareUrl}`;
       }
 
-      function setFormatUI(isShort) {
-        state.isShort = isShort;
-        typeShortBtn.classList.toggle("active", isShort);
-        typeVideoBtn.classList.toggle("active", !isShort);
-      }
-
       function render() {
         const handle = normalizeHandle(handleInput.value);
         const title = titleInput.value.trim() || (state.isShort ? "New YouTube Short" : "New YouTube Video");
@@ -769,6 +859,7 @@
 
         previewThumb.src = thumbUrl;
         previewThumb.alt = `${title} thumbnail`;
+        previewFormatPill.textContent = state.isShort ? "SHORT" : "VIDEO";
         previewHandle.textContent = handle;
         previewTitle.textContent = title;
         previewSub.textContent = state.isShort
@@ -780,45 +871,130 @@
         previewWatchLabel.textContent = state.isShort ? "2. Watch the Short" : "2. Watch the Video";
       }
 
-      async function fetchTitle(videoId, isShort) {
-        if (state.lastFetchedId === videoId) return;
-        state.lastFetchedId = videoId;
-        const target = isShort
-          ? `https://www.youtube.com/shorts/${videoId}`
-          : `https://www.youtube.com/watch?v=${videoId}`;
-
-        try {
-          const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(target)}`);
-          if (!res.ok) return;
-          const data = await res.json();
-          if (data && data.title && state.videoId === videoId) {
-            titleInput.value = data.title;
-            parseStatus.textContent = `Loaded title for ${isShort ? "Short" : "video"}: ${videoId}`;
-            parseStatus.className = "status-msg ok";
-            render();
-          }
-        } catch {
-          // Silently ignore network/CORS errors — user can still edit the title manually.
-        }
+      // Detect Short (vertical) vs Long-form (horizontal) via YouTube frame0.jpg natural dimensions (no CORS required)
+      function detectFormatByThumbnail(videoId) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+              resolve(img.naturalHeight > img.naturalWidth);
+            } else {
+              resolve(null);
+            }
+          };
+          img.onerror = () => resolve(null);
+          img.src = `https://i.ytimg.com/vi/${videoId}/frame0.jpg`;
+        });
       }
 
-      function handleUrlInput() {
+      // Fetch title and channel handle from YouTube's official oEmbed API, with noembed.com fallback
+      async function fetchVideoMetadata(videoId) {
+        const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+        const endpoints = [
+          `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`,
+          `https://noembed.com/embed?url=${encodeURIComponent(watchUrl)}`,
+        ];
+
+        for (const endpoint of endpoints) {
+          try {
+            const res = await fetch(endpoint);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.title) {
+              return data;
+            }
+          } catch {
+            // Try next fallback endpoint
+          }
+        }
+        return null;
+      }
+
+      function setLoading(isLoading) {
+        refreshBtn.classList.toggle("loading", isLoading);
+        refreshBtnLabel.textContent = isLoading ? "Detecting & Building Link…" : "Refresh & Make Link";
+      }
+
+      async function detectAndBuild(options = { force: false }) {
         const parsed = parseYouTubeUrl(ytInput.value);
         if (!parsed) {
-          parseStatus.textContent = "Paste a valid YouTube Shorts, watch?v=, or youtu.be link.";
+          parseStatus.textContent = "Paste a valid YouTube Shorts, watch?v=, youtu.be link, or 11-character ID.";
           parseStatus.className = "status-msg error";
           return;
         }
 
-        const changedId = parsed.videoId !== state.videoId;
+        const token = ++state.detectToken;
         state.videoId = parsed.videoId;
-        setFormatUI(parsed.isShort);
-        parseStatus.textContent = `Detected ${parsed.isShort ? "YouTube Short" : "YouTube Video"}: ${parsed.videoId}`;
-        parseStatus.className = "status-msg ok";
+
+        // Immediate URL-based format hint before image probe finishes
+        if (parsed.urlHint === "short") {
+          setFormatUI(true, "Checking format…");
+        } else if (parsed.urlHint === "video") {
+          setFormatUI(false, "Checking format…");
+        } else {
+          formatDetectedBadge.textContent = "Checking format…";
+        }
+
+        parseStatus.textContent = `Fetching title & format for ${parsed.videoId}…`;
+        parseStatus.className = "status-msg loading";
+        titleStatus.textContent = "Fetching from YouTube…";
+        setLoading(true);
         render();
 
-        if (changedId) {
-          fetchTitle(parsed.videoId, parsed.isShort);
+        const [metadata, isVertical] = await Promise.all([
+          fetchVideoMetadata(parsed.videoId),
+          detectFormatByThumbnail(parsed.videoId),
+        ]);
+
+        // Ignore stale async results if the user typed a newer URL
+        if (token !== state.detectToken) return;
+
+        // Determine Short vs Long-form
+        let detectedShort;
+        if (parsed.urlHint === "short") {
+          detectedShort = true;
+        } else if (isVertical !== null) {
+          detectedShort = isVertical;
+        } else {
+          detectedShort = false;
+        }
+
+        setFormatUI(
+          detectedShort,
+          detectedShort ? "Auto-detected: Short" : "Auto-detected: Long-form"
+        );
+
+        // Apply auto-detected title & handle
+        const titleFound = Boolean(metadata && metadata.title);
+        if (titleFound) {
+          titleInput.value = metadata.title;
+          titleStatus.textContent = "Auto-fetched from YouTube";
+
+          // Extract @handle from author_url if present (e.g. https://www.youtube.com/@FullOnThrottle)
+          if (metadata.author_url) {
+            const match = metadata.author_url.match(/\/(@[a-zA-Z0-9._-]+)/);
+            if (match && match[1]) {
+              handleInput.value = match[1];
+            }
+          }
+        } else {
+          titleStatus.textContent = "Couldn't auto-fetch — edit manually";
+        }
+
+        setLoading(false);
+        render();
+
+        const formatLabel = detectedShort ? "YouTube Short" : "Long-form Video";
+        if (titleFound) {
+          parseStatus.textContent = `Ready! Detected ${formatLabel} (${parsed.videoId}) and loaded title.`;
+          parseStatus.className = "status-msg ok";
+        } else {
+          parseStatus.textContent = `Detected ${formatLabel} (${parsed.videoId}). Title couldn't be fetched — type it manually and tap Copy Link.`;
+          parseStatus.className = "status-msg loading";
+        }
+
+        if (options.force) {
+          flashFeedback("Link refreshed!");
         }
       }
 
@@ -846,17 +1022,31 @@
         }
       }
 
-      ytInput.addEventListener("input", handleUrlInput);
+      // Debounce typing so we don't spam oEmbed mid-keystroke
+      let inputTimer;
+      ytInput.addEventListener("input", () => {
+        clearTimeout(inputTimer);
+        inputTimer = setTimeout(() => detectAndBuild({ force: false }), 250);
+      });
+
+      ytInput.addEventListener("paste", () => {
+        setTimeout(() => detectAndBuild({ force: false }), 50);
+      });
+
+      refreshBtn.addEventListener("click", () => {
+        detectAndBuild({ force: true });
+      });
+
       titleInput.addEventListener("input", render);
       handleInput.addEventListener("input", render);
 
       typeShortBtn.addEventListener("click", () => {
-        setFormatUI(true);
+        setFormatUI(true, "Manual: Short");
         render();
       });
 
       typeVideoBtn.addEventListener("click", () => {
-        setFormatUI(false);
+        setFormatUI(false, "Manual: Long-form");
         render();
       });
 
@@ -865,7 +1055,7 @@
           const clip = await navigator.clipboard.readText();
           if (clip) {
             ytInput.value = clip.trim();
-            handleUrlInput();
+            detectAndBuild({ force: false });
           }
         } catch {
           ytInput.focus();
@@ -880,7 +1070,8 @@
         copyText(buildWhatsAppText(buildCardUrl()), "WhatsApp message copied!");
       });
 
-      render();
+      // Run initial auto-detect on load
+      detectAndBuild({ force: false });
     })();
   </script>
 </body>
